@@ -1,0 +1,51 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Car {
+  id          String      @id @default(cuid())
+  title       String
+  brand       String
+  model       String
+  year        Int
+  price       Int
+  mileage     Int
+  governorate String
+  status      String      @default("available") // available, reserved, sold
+  description String?
+  features    String?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  images      CarImage[]
+  videos      CarVideo[]
+}
+
+model CarImage {
+  id           String  @id @default(cuid())
+  carId        String
+  car          Car     @relation(fields: [carId], references: [id], onDelete: Cascade)
+  imageUrl     String
+  isMain       Boolean @default(false)
+  displayOrder Int     @default(0)
+}
+
+model CarVideo {
+  id       String @id @default(cuid())
+  carId    String
+  car      Car    @relation(fields: [carId], references: [id], onDelete: Cascade)
+  videoUrl String
+}
+
+model Admin {
+  id           String @id @default(cuid())
+  username     String @unique
+  passwordHash String
+  role         String @default("admin")
+}
